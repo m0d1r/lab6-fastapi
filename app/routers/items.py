@@ -21,6 +21,24 @@ def read_item(
     return {"item_id": item_id, "item": fake_db[item_id], "q": q}
 
 
+def check_name(name: str, item_id: int | None = None):
+    for current_id, current_item in fake_db.items():
+        if current_id != item_id and current_item["name"].casefold() == name.casefold():
+            raise HTTPException(status_code=409, detail="Item name already exists")
+
+
 @router.post("/", response_model=Item, summary="Создать товар")
 def create_item(item: Item):
+    check_name(item.name)
+    item_id = max(fake_db, default=0) + 1
+    fake_db[item_id] = item.model_dump()
+    return item
+
+
+@router.put("/{item_id}", response_model=Item, summary="Обновить товар")
+def update_item(item: Item, item_id: int = Path(..., title="ID товара", ge=1)):
+    if item_id not in fake_db:
+        raise HTTPException(status_code=404, detail="Item not found")
+    check_name(item.name, item_id)
+    fake_db[item_id] = item.model_dump()
     return item
