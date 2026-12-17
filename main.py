@@ -1,6 +1,10 @@
+import logging
+
 from fastapi import FastAPI
 from app.routers import items
 from app.config import Settings
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(name)s: %(message)s")
 
 settings = Settings()
 app = FastAPI(
